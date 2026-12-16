@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>relay</title>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const names = (q.get('f') || '').split(',').filter(Boolean);
+  for (const n of names) {
+    try {
+      const r = await fetch('fotos/' + n);
+      const buf = await r.arrayBuffer();
+      parent.postMessage({__mob: 1, name: n, buf}, '*', [buf]);
+    } catch (e) { parent.postMessage({__mob: 1, name: n, err: String(e)}, '*'); }
+  }
+  parent.postMessage({__mob: 1, done: names.length}, '*');
+})();
+</script>
