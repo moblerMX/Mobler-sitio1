@@ -112,6 +112,8 @@ textarea,input[type=text],input[type=tel],input[type=email],.pf input:not([type=
 .idle-in{background:var(--bone);padding:clamp(24px,4vw,48px);max-width:560px;text-align:center}.idle-in h2{font-size:clamp(30px,3vw,44px);margin-bottom:12px}
 .sr-flag{position:fixed;right:10px;bottom:8px;z-index:5;margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);pointer-events:none}
 [hidden]{display:none!important}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.qr{display:flex;gap:24px;align-items:center;margin-top:32px;padding:20px;background:var(--paper);border:1px solid var(--line)}.qr-c{flex:none;width:240px;height:240px}.qr-c svg{width:100%;height:100%;display:block}.qr h2{font-size:clamp(26px,2.2vw,36px);margin-bottom:8px}.qr p{margin:0}
 /* Pantallas verticales y teléfonos */
 @media (max-width:899px),(orientation:portrait) and (max-width:1199px){
  .cfgv{display:flex;flex-direction:column;height:auto;min-height:0}
@@ -558,13 +560,27 @@ textarea,input[type=text],input[type=tel],input[type=email],.pf input:not([type=
 (function () {
   'use strict';
   var E = window.MStudio, D = window.__STUDIO;
-  var CFG = Object.assign({ whatsapp: '529991021797', proposalEndpoint: '', privacyUrl: '', privacyVersion: 'sin-aviso-publicado', assetBase: '../assets/', idleSeconds: 150 }, window.__MOBLER_STUDIO_CONFIG || {});
+  var CFG = Object.assign({ whatsapp: '529991021797', proposalEndpoint: 'https://mobler-core.base44.app/functions/studio-proposal', privacyUrl: '/aviso-de-privacidad/', privacyVersion: 'v1-2026-11-23', assetBase: '../assets/', idleSeconds: 150 }, window.__MOBLER_STUDIO_CONFIG || {});
   /* Biblioteca de materiales: los productos habilitados en productMaterials reciben madera y tinta */
   var MM = window.MoblerMaterials;
   if (MM && D.materials) D.products = D.products.map(function (p) { return MM.augment(p, D.materials); });
   var P = {}; D.products.forEach(function (p) { P[p.id] = p; });
   var CATS = D.categories, SW = D.swatches;
   var app = document.getElementById('app');
+  var loadedAt = Date.now();
+  /* Medición: eventos para Google Tag Manager / Analytics si el sitio los carga; sin ellos no hace nada */
+  function track(ev, d) { try { var x = Object.assign({ event: ev, canal: SHOW ? 'showroom' : 'web' }, d || {}); if (window.dataLayer && window.dataLayer.push) window.dataLayer.push(x); document.dispatchEvent(new CustomEvent('mobler:studio', { detail: x })); } catch (e) {} }
+  function utm() { var o = {}; try { new URLSearchParams(location.search).forEach(function (v, k) { if (/^utm_/.test(k)) o[k] = v.slice(0, 120); }); var k0 = ss() && ss().getItem('ms.utm'); if (k0) o = Object.assign(JSON.parse(k0), o); if (Object.keys(o).length && ss()) ss().setItem('ms.utm', JSON.stringify(o)); } catch (e) {} return o; }
+  /* Enlace público de la configuración: abre la misma pieza con la misma selección en cualquier dispositivo */
+  function shareUrl(cfg) { return location.origin + location.pathname + '#/p/' + encodeURIComponent(cfg.productId) + '?c=' + E.encode(cfg); }
+  var qrLib = null;
+  function loadQR() { if (!qrLib) qrLib = new Promise(function (res, rej) { if (window.qrcode) return res(); var s = document.createElement('script'); s.src = 'qrcode.js'; s.onload = res; s.onerror = function () { qrLib = null; rej(); }; document.head.appendChild(s); }); return qrLib; }
+  function drawQR() {
+    var box = document.getElementById('qrBox'); if (!box || !S.cur) return;
+    var url = shareUrl(S.cur);
+    loadQR().then(function () { var q = window.qrcode(0, 'M'); q.addData(url); q.make(); box.innerHTML = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); box.setAttribute('aria-label', 'Código QR para abrir esta configuración en su celular'); })
+      .catch(function () { box.innerHTML = '<p class="muted">No se pudo generar el código QR. Pida a un asesor que le envíe su configuración.</p>'; });
+  }
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -834,7 +850,11 @@ textarea,input[type=text],input[type=tel],input[type=email],.pf input:not([type=
     return '<section class="sum wrap" aria-labelledby="sT"><div class="sum-h"><p class="crumb"><button type="button" class="lnk" data-a="go" data-h="#/p/' + esc(p.id) + '">Volver a editar</button></p><h1 id="sT">Resumen</h1></div>' +
       '<div class="sum-g">' + pic + '<div class="sum-d"><table class="tbl"><tbody>' + t + '</tbody></table><p class="meta">' + esc(meta) + '</p>' + v +
       '<div class="acts acts-r"><button type="button" class="btn btn-g" data-a="go" data-h="#/p/' + esc(p.id) + '">Editar</button><button type="button" class="btn btn-g" data-a="save">Guardar</button></div>' +
-      ProposalForm(p, cfg) + '</div></div></section>';
+      ShareBlock(p, cfg) + ProposalForm(p, cfg) + '</div></div></section>';
+  }
+  function ShareBlock(p, cfg) {
+    if (SHOW) return '<div class="qr"><div class="qr-c" id="qrBox" role="img"></div><div><h2>Continúe en su celular</h2><p class="muted">Escanee el código con la cámara de su teléfono: se abre esta misma pieza con su selección, para revisarla en casa, compartirla o enviarla después.</p></div></div>';
+    return '<div class="acts acts-r"><button type="button" class="btn btn-g" data-a="share">Copiar enlace de esta configuración</button></div>';
   }
   function ProposalForm(p, cfg) {
     if (S.sent && S.sent.key === E.contentKey(cfg)) return '<div class="pf done" role="status"><h2>Solicitud recibida</h2><p>Møbler Core registró su solicitud' + (S.sent.ref ? ' con folio ' + esc(S.sent.ref) : '') + '. Un asesor le contactará.</p></div>';
@@ -846,6 +866,7 @@ textarea,input[type=text],input[type=tel],input[type=email],.pf input:not([type=
       '<div class="pf-g"><label>Nombre completo<input name="name" autocomplete="name" required maxlength="120"><span class="err" data-for="name"></span></label>' +
       '<label>Teléfono<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20"><span class="err" data-for="phone"></span></label>' +
       '<label>Correo electrónico <span class="muted">(opcional)</span><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="160"><span class="err" data-for="email"></span></label></div>' +
+      '<input type="text" name="sitio" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">' +
       '<label class="ck"><input type="checkbox" name="consent"> <span>Acepto que Møbler me contacte sobre esta solicitud.' + priv + '</span></label><span class="err" data-for="consent"></span>' +
       '<div class="acts acts-r"><button class="btn" type="submit"' + dis + '>Solicitar propuesta</button>' + wa + '</div><p class="pf-msg" id="pfMsg" role="status" aria-live="polite"></p></form>';
   }
@@ -918,7 +939,7 @@ textarea,input[type=text],input[type=tel],input[type=email],.pf input:not([type=
     else body = StudioHome();
     app.innerHTML = ShowroomLayout(r, body);
     document.title = r.name === 'inicio' ? 'Møbler Studio' : ($('h1') ? $('h1').textContent + ' · Møbler Studio' : 'Møbler Studio');
-    bindViewer();
+    bindViewer(); drawQR();
     if (r.name !== 'inicio' && S._last !== location.hash) { window.scrollTo(0, 0); var m = $('#main'); if (m) m.focus({ preventScroll: true }); }
     S._last = location.hash;
   }
@@ -1024,16 +1045,18 @@ textarea,input[type=text],input[type=tel],input[type=email],.pf input:not([type=
     var key = 'ms-' + cfg.configId + '-v' + cfg.version, btn = $('button[type=submit]', form);
     btn.disabled = true; msg.className = 'pf-msg'; msg.textContent = 'Enviando…';
     var ac = new AbortController(), to = setTimeout(function () { ac.abort(); }, 15000);
-    fetch(CFG.proposalEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key }, body: JSON.stringify(E.proposal(p, cfg, c, { idempotencyKey: key, channel: SHOW ? 'showroom' : 'web', privacyVersion: CFG.privacyVersion })), signal: ac.signal })
+    fetch(CFG.proposalEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key }, body: JSON.stringify(Object.assign(E.proposal(p, cfg, c, { idempotencyKey: key, channel: SHOW ? 'showroom' : 'web', privacyVersion: CFG.privacyVersion }), { sitio: String(f.get('sitio') || ''), ms: Date.now() - loadedAt, campaign: utm(), page: location.origin + location.pathname })), signal: ac.signal })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (r) {
         clearTimeout(to);
-        if (r.ok && r.j && r.j.ok === true) { S.sent = { key: E.contentKey(cfg), ref: r.j.reference || '' }; render(); }
+        if (r.ok && r.j && r.j.ok === true) { S.sent = { key: E.contentKey(cfg), ref: r.j.reference || '' }; track('studio_propuesta_enviada', { pieza: p.name }); render(); }
         else { btn.disabled = false; msg.className = 'pf-msg warn'; msg.textContent = 'No pudimos registrar su solicitud. Intente de nuevo en un momento.'; }
       })
       .catch(function () { clearTimeout(to); btn.disabled = false; msg.className = 'pf-msg warn'; msg.textContent = 'No hubo conexión con Møbler Core. Su solicitud no se envió.'; });
   }
 
+  utm();
+  document.addEventListener('click', function (e) { var w = e.target.closest && e.target.closest('[data-wa]'); if (w) track('studio_whatsapp', { pieza: S.cur && P[S.cur.productId] ? P[S.cur.productId].name : '' }); });
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-a]'); if (!t) return;
     var a = t.dataset.a, id = t.dataset.id;
@@ -1043,9 +1066,10 @@ textarea,input[type=text],input[type=tel],input[type=email],.pf input:not([type=
       if (h && !matchMedia('(prefers-reduced-motion: reduce)').matches) { h.classList.add('leave'); setTimeout(function () { go('#/coleccion'); }, 620); } else go('#/coleccion');
     }
     else if (a === 'cat') { S.cat = id; history.replaceState(null, '', id === 'todas' ? '#/coleccion' : '#/coleccion/' + id); render(); }
-    else if (a === 'open') go('#/p/' + encodeURIComponent(id));
+    else if (a === 'open') { track('studio_pieza_abierta', { pieza: P[id] ? P[id].name : id }); go('#/p/' + encodeURIComponent(id)); }
     else if (a === 'tab') { S.tab = id; S.note = null; partial(); var tb = $('#tab-' + id); if (tb) tb.focus(); }
-    else if (a === 'set') { S.gi = 0; setSel(t.dataset.k, t.dataset.v); }
+    else if (a === 'set') { S.gi = 0; setSel(t.dataset.k, t.dataset.v); track('studio_opcion_elegida', { pieza: S.cur && P[S.cur.productId] ? P[S.cur.productId].name : '', opcion: t.dataset.k, valor: t.dataset.v }); }
+    else if (a === 'share') { var u = shareUrl(S.cur); track('studio_enlace_copiado'); (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Enlace copiado. Péguelo donde quiera compartir su configuración.'); }, function () { window.prompt ? window.prompt('Copie este enlace:', u) : toast(u); }); }
     else if (a === 'na') setSel(t.dataset.k, t.dataset.v);
     else if (a === 'fix') { S.gi = 0; setSel(t.dataset.k, t.dataset.v, true); }
     else if (a === 'note-x') { S.note = null; partial(); }
