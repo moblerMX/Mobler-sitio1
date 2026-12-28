@@ -43,3 +43,5 @@ footer .w{display:grid;gap:6px}
 .fin{border-top:1px solid var(--line);margin-top:34px;padding-top:24px}.fin p{color:var(--muted)}
 .bl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:26px;margin:8px 0 30px}.bl a{text-decoration:none;display:grid;gap:8px}
 .bl img{width:100%;aspect-ratio:16/10;object-fit:cover;background:#E0D8CC}.bl b{font:400 21px/1.2 'Gilda Display',Georgia,serif;font-weight:400}.bl small{color:var(--muted)}
+
+.ds{font-size:19px;line-height:1.5;margin:0 0 22px;max-width:46ch}
