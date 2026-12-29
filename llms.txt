@@ -65,6 +65,7 @@ Las piezas a medida se trabajan directamente con los diseñadores de Møbler:
 - [Silla Office Chair](https://www.mobler.mx/piezas/silla-office-chair/)
 - [Silla Olivia](https://www.mobler.mx/piezas/silla-olivia/)
 - [Silla Verona](https://www.mobler.mx/piezas/silla-verona/)
+- [Silla Grace](https://www.mobler.mx/piezas/silla-grace/)
 
 ### Silletas
 - [Silleta Elisa](https://www.mobler.mx/piezas/silleta-elisa/): 0.65 m × 0.70 m
