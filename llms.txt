@@ -66,6 +66,7 @@ Las piezas a medida se trabajan directamente con los diseñadores de Møbler:
 - [Silla Olivia](https://www.mobler.mx/piezas/silla-olivia/)
 - [Silla Verona](https://www.mobler.mx/piezas/silla-verona/)
 - [Silla Grace](https://www.mobler.mx/piezas/silla-grace/)
+- [Silla Bruselas](https://www.mobler.mx/piezas/silla-bruselas/)
 
 ### Silletas
 - [Silleta Elisa](https://www.mobler.mx/piezas/silleta-elisa/): 0.65 m × 0.70 m
@@ -77,6 +78,8 @@ Las piezas a medida se trabajan directamente con los diseñadores de Møbler:
 - [Silleta Olivia](https://www.mobler.mx/piezas/silleta-olivia/): 0.65 m × 0.65 m
 - [Silleta Gabriela](https://www.mobler.mx/piezas/silleta-gabriela/): 0.65 m × 0.65 m
 - [Silleta Líbano](https://www.mobler.mx/piezas/silleta-libano/)
+- [Silleta Bruselas](https://www.mobler.mx/piezas/silleta-bruselas/)
+- [Silleta Chichén](https://www.mobler.mx/piezas/silleta-chichen/)
 
 ### Sofás
 - [Sofá L Adela](https://www.mobler.mx/piezas/sofa-l-adela/)
@@ -90,6 +93,7 @@ Las piezas a medida se trabajan directamente con los diseñadores de Møbler:
 - [Sofá L Daniela](https://www.mobler.mx/piezas/sofa-l-daniela/)
 - [Sofá L Munich](https://www.mobler.mx/piezas/sofa-l-munich/)
 - [Sofá Amelia](https://www.mobler.mx/piezas/sofa-amelia/)
+- [Sofá Doble Bruselas](https://www.mobler.mx/piezas/sofa-doble-bruselas/)
 
 ### Mesas de comedor
 - [Mesa Catalina Oval](https://www.mobler.mx/piezas/mesa-catalina-oval/): 2.40 m × 1.20 m
